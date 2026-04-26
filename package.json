@@ -366,7 +366,18 @@
 		},
 		"configuration": {
 			"title": "Cline",
-			"properties": {}
+			"properties": {
+				"cline.tailEvents.enabled": {
+					"type": "boolean",
+					"default": false,
+					"description": "Enable posting Cline task trace messages to a local TailEvents backend."
+				},
+				"cline.tailEvents.apiBaseUrl": {
+					"type": "string",
+					"default": "http://127.0.0.1:8766",
+					"description": "Base URL of the TailEvents backend used for Cline trace ingestion."
+				}
+			}
 		}
 	},
 	"scripts": {

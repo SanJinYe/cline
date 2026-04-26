@@ -47,6 +47,7 @@ import { DiffViewProvider } from "@integrations/editor/DiffViewProvider"
 import { formatContentBlockToMarkdown } from "@integrations/misc/export-markdown"
 import { processFilesIntoText } from "@integrations/misc/extract-text"
 import { showSystemNotification } from "@integrations/notifications"
+import { attachTailEventsTraceBridge, TailEventsTraceBridge } from "@integrations/tailevents/TraceBridge"
 import { ITerminalManager } from "@integrations/terminal/types"
 import { BrowserSession } from "@services/browser/BrowserSession"
 import { UrlContentFetcher } from "@services/browser/UrlContentFetcher"
@@ -251,6 +252,7 @@ export class Task {
 
 	// Message and conversation state
 	messageStateHandler: MessageStateHandler
+	private tailEventsTraceBridge?: TailEventsTraceBridge
 
 	// Workspace manager
 	workspaceManager?: WorkspaceRootManager
@@ -353,6 +355,11 @@ export class Task {
 			taskState: this.taskState,
 			taskIsFavorited: this.taskIsFavorited,
 			updateTaskHistory: this.updateTaskHistory,
+		})
+		this.tailEventsTraceBridge = attachTailEventsTraceBridge({
+			taskId: this.taskId,
+			cwd: this.cwd,
+			messageStateHandler: this.messageStateHandler,
 		})
 
 		// Initialize context trackers
@@ -1620,6 +1627,7 @@ export class Task {
 			this.urlContentFetcher.closeBrowser()
 			await this.browserSession.dispose()
 			this.clineIgnoreController.dispose()
+			this.tailEventsTraceBridge?.dispose()
 			this.fileContextTracker.dispose()
 			// need to await for when we want to make sure directories/files are reverted before
 			// re-starting the task from a checkpoint
